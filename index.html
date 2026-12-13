@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Atividades Bíblicas: conheça os personagens da Bíblia respondendo perguntas com referências bíblicas.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="inicio.css">
+    <title>Atividades Bíblicas</title>
+</head>
+<body>
+    <!-- Fundo animado -->
+    <canvas id="ceu" aria-hidden="true"></canvas>
+    <div class="luz luz-1" aria-hidden="true"></div>
+    <div class="luz luz-2" aria-hidden="true"></div>
+
+    <!-- ===================== TELA 1: INÍCIO + CARROSSEL ===================== -->
+    <section id="tela-inicio" class="tela ativa">
+        <header id="ini" class="hero">
+            <span class="selo">✦ Quiz bíblico ✦</span>
+            <h1>Seja muito bem-vindo(a) ao<br>
+            <strong>Atividades Bíblicas</strong></h1>
+            <a href="#sobre" class="rolar" aria-label="Rolar para baixo">
+                <span></span>
+            </a>
+        </header>
+
+        <div class="conteudo revelar" id="sobre">
+            <div class="ornamento" aria-hidden="true"><span></span>✦<span></span></div>
+            <h2>Se você chegou até aqui, é porque está interessado(a) em aprender mais sobre a Bíblia e toda sua história. Conhecer a história do nosso Salvador <strong>Jesus Cristo</strong>, que veio ao mundo para livrar todos nós do pecado eterno.</h2>
+
+            <p class="descricao">Aqui você encontrará atividades bíblicas para fortalecer seus conhecimentos e fazer com que você se sinta <strong>mais próximo de Deus</strong>.</p>
+
+            <ul class="passos">
+                <li><span>1</span>Escolha um personagem</li>
+                <li><span>2</span>Responda 10 perguntas</li>
+                <li><span>3</span>Confira o gabarito</li>
+            </ul>
+        </div>
+
+        <main id="escolha" class="escolha">
+            <h3 class="revelar">Qual personagem bíblico você gostaria de conhecer melhor?</h3>
+            <p class="dica-arraste revelar">
+                <span class="mao" aria-hidden="true">👆</span> Arraste para os lados para girar e toque em um personagem
+            </p>
+
+            <div class="carrossel revelar">
+                <button class="seta seta-esq" id="seta-esq" aria-label="Personagem anterior">&#8249;</button>
+                <div class="palco" id="palco" tabindex="0" aria-label="Carrossel de personagens. Use as setas do teclado para girar e Enter para começar.">
+                    <div class="anel" id="anel"></div>
+                </div>
+                <button class="seta seta-dir" id="seta-dir" aria-label="Próximo personagem">&#8250;</button>
+            </div>
+
+            <div class="info-personagem" id="info" aria-live="polite">
+                <span class="info-epoca" id="info-epoca"></span>
+                <h4 class="info-nome" id="info-nome"></h4>
+                <p class="info-desc" id="info-desc"></p>
+                <p class="info-recorde" id="info-recorde"></p>
+                <button class="btn btn-ouro" id="btn-comecar">
+                    Começar as 10 perguntas <span aria-hidden="true">→</span>
+                </button>
+            </div>
+        </main>
+
+        <footer class="rodape">
+            <p class="versiculo">“Lâmpada para os meus pés é a tua palavra e luz para o meu caminho.”</p>
+            <span>Salmos 119:105</span>
+        </footer>
+    </section>
+
+    <!-- ===================== TELA 2: QUIZ ===================== -->
+    <section id="tela-quiz" class="tela">
+        <div class="quiz">
+            <div class="quiz-topo">
+                <button class="btn-texto" id="quiz-sair">← Personagens</button>
+                <div class="quiz-personagem">
+                    <span class="quiz-icone" id="quiz-icone"></span>
+                    <span id="quiz-nome"></span>
+                </div>
+                <span class="quiz-contador" id="quiz-contador">1 / 10</span>
+            </div>
+
+            <div class="progresso"><div class="progresso-barra" id="progresso-barra"></div></div>
+            <div class="pontos" id="pontos"></div>
+
+            <article class="cartao" id="cartao">
+                <span class="pergunta-num" id="pergunta-num">Pergunta 1</span>
+                <h2 class="pergunta-texto" id="pergunta-texto"></h2>
+                <div class="alternativas" id="alternativas" role="radiogroup"></div>
+                <div class="referencia">
+                    <span class="referencia-icone" aria-hidden="true">📖</span>
+                    <div>
+                        <small>Encontre a resposta em</small>
+                        <strong id="referencia"></strong>
+                    </div>
+                </div>
+            </article>
+
+            <div class="quiz-acoes">
+                <button class="btn btn-vidro" id="btn-anterior">← Anterior</button>
+                <button class="btn btn-ouro" id="btn-proxima" disabled>Próxima →</button>
+            </div>
+            <p class="atalhos">Dica: use as teclas <kbd>1</kbd>–<kbd>4</kbd> para escolher e <kbd>Enter</kbd> para avançar.</p>
+        </div>
+    </section>
+
+    <!-- ===================== TELA 3: RESULTADO ===================== -->
+    <section id="tela-resultado" class="tela">
+        <div class="resultado">
+            <div class="resultado-cartao cartao">
+                <span class="pergunta-num" id="res-personagem"></span>
+                <div class="placar">
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="grad-ouro" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#f7e3a8"/>
+                                <stop offset="50%" stop-color="#e9c46a"/>
+                                <stop offset="100%" stop-color="#c9973f"/>
+                            </linearGradient>
+                        </defs>
+                        <circle class="placar-trilha" cx="60" cy="60" r="52"/>
+                        <circle class="placar-valor" id="placar-valor" cx="60" cy="60" r="52"/>
+                    </svg>
+                    <div class="placar-num"><strong id="placar-num">0</strong><span>de 10</span></div>
+                </div>
+                <h2 class="resultado-titulo" id="res-titulo"></h2>
+                <p class="resultado-msg" id="res-msg"></p>
+
+                <div class="stats">
+                    <div class="stat stat-certo"><strong id="res-acertos">0</strong><span>Acertos</span></div>
+                    <div class="stat stat-errado"><strong id="res-erros">0</strong><span>Erros</span></div>
+                    <div class="stat"><strong id="res-pct">0%</strong><span>Aproveitamento</span></div>
+                </div>
+
+                <div class="resultado-botoes">
+                    <button class="btn btn-ouro" id="btn-gabarito">📜 Ver gabarito</button>
+                    <button class="btn btn-vidro" id="btn-reiniciar">↻ Reiniciar</button>
+                    <button class="btn btn-vidro" id="btn-voltar">← Escolher outro personagem</button>
+                </div>
+            </div>
+
+            <div class="gabarito" id="gabarito" hidden>
+                <div class="gabarito-topo">
+                    <h3>Gabarito</h3>
+                    <div class="filtros" role="tablist">
+                        <button class="filtro ativo" data-filtro="todas">Todas</button>
+                        <button class="filtro" data-filtro="erradas">Só as erradas</button>
+                        <button class="filtro" data-filtro="certas">Só as certas</button>
+                    </div>
+                </div>
+                <ol class="gabarito-lista" id="gabarito-lista"></ol>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal de confirmação -->
+    <div class="modal" id="modal" hidden>
+        <div class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+            <h3 id="modal-titulo">Sair do quiz?</h3>
+            <p>Suas respostas até aqui serão perdidas.</p>
+            <div class="modal-botoes">
+                <button class="btn btn-vidro" id="modal-ficar">Continuar respondendo</button>
+                <button class="btn btn-ouro" id="modal-sair">Sair</button>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="confete" aria-hidden="true"></canvas>
+
+    <script src="js/dados.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
