@@ -38,7 +38,7 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-button { font: inherit; }
+button { font: inherit; -webkit-tap-highlight-color: transparent; }
 
 ::selection { background: var(--ouro); color: #1b1533; }
 
@@ -73,11 +73,11 @@ button { font: inherit; }
 .tela.saindo { animation: telaSai .35s ease both; }
 
 @keyframes telaEntra {
-    from { opacity: 0; transform: translateY(30px) scale(.985); filter: blur(6px); }
-    to   { opacity: 1; transform: none; filter: none; }
+    from { opacity: 0; transform: translateY(30px) scale(.985); }
+    to   { opacity: 1; transform: none; }
 }
 @keyframes telaSai {
-    to { opacity: 0; transform: translateY(-20px) scale(.985); filter: blur(6px); }
+    to { opacity: 0; transform: translateY(-20px) scale(.985); }
 }
 
 @keyframes aparecer {
@@ -86,19 +86,19 @@ button { font: inherit; }
 }
 
 /* Revelar ao rolar */
-.revelar { opacity: 0; transform: translateY(40px); transition: opacity .9s var(--suave-ease), transform .9s var(--suave-ease); }
+.revelar { opacity: 0; transform: translateY(24px); transition: opacity .6s var(--suave-ease), transform .6s var(--suave-ease); }
 .revelar.visivel { opacity: 1; transform: none; }
 
 /* ---------- Hero ---------- */
 .hero {
-    min-height: 100vh;
-    min-height: 100svh;
+    min-height: 86vh;
+    min-height: 86svh;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 80px 24px 60px;
+    padding: 70px 24px 80px;
     position: relative;
 }
 
@@ -147,7 +147,7 @@ button { font: inherit; }
 
 .rolar {
     position: absolute;
-    bottom: 40px;
+    bottom: 24px;
     width: 28px;
     height: 46px;
     border: 2px solid var(--borda);
@@ -173,7 +173,7 @@ button { font: inherit; }
 /* ---------- Introdução ---------- */
 .conteudo {
     max-width: 860px;
-    margin: 0 auto 120px;
+    margin: 0 auto 64px;
     padding: clamp(28px, 5vw, 56px);
     text-align: center;
     background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02));
@@ -221,7 +221,7 @@ button { font: inherit; }
     flex-wrap: wrap;
     justify-content: center;
     gap: 14px;
-    margin-top: 34px;
+    margin-top: 28px;
 }
 .passos li {
     display: flex;
@@ -248,7 +248,7 @@ button { font: inherit; }
 
 /* ---------- Escolha / Carrossel ---------- */
 .escolha {
-    padding: 20px 0 60px;
+    padding: 0 0 36px;
     text-align: center;
     overflow: hidden;
 }
@@ -279,7 +279,7 @@ button { font: inherit; }
 .carrossel {
     position: relative;
     max-width: 1100px;
-    margin: 10px auto 0;
+    margin: 0 auto;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -289,11 +289,12 @@ button { font: inherit; }
 .palco {
     position: relative;
     width: 100%;
-    height: calc(var(--tam) + 200px);
+    height: calc(var(--tam) + 170px);
     perspective: 1100px;
     perspective-origin: 50% 35%;
     cursor: grab;
     touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
     user-select: none;
     -webkit-user-select: none;
     outline: none;
@@ -429,6 +430,16 @@ button { font: inherit; }
 .seta-esq { left: max(12px, 4%); }
 .seta-dir { right: max(12px, 4%); }
 
+.carrossel-contador {
+    display: none;
+    min-width: 64px;
+    font-weight: 700;
+    font-size: .9rem;
+    color: var(--suave);
+    font-variant-numeric: tabular-nums;
+}
+.carrossel-contador strong { color: var(--ouro); }
+
 /* Painel com informações do personagem */
 .info-personagem {
     max-width: 620px;
@@ -535,7 +546,7 @@ button { font: inherit; }
 /* ---------- Rodapé ---------- */
 .rodape {
     text-align: center;
-    padding: 50px 20px 60px;
+    padding: 34px 20px 40px;
     border-top: 1px solid rgba(255, 255, 255, .06);
     color: var(--suave);
 }
@@ -1039,30 +1050,108 @@ kbd {
 .modal-botoes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 
 /* ---------- Responsivo ---------- */
+
+/* Tablet */
+@media (max-width: 1024px) {
+    :root { --tam: 132px; }
+}
+
+/* Celular */
 @media (max-width: 720px) {
-    :root { --tam: 112px; }
+    :root { --tam: 104px; }
 
-    .alternativas { grid-template-columns: 1fr; }
-    .seta { width: 44px; height: 44px; font-size: 1.6rem; top: auto; bottom: 6px; }
-    .seta-esq { left: calc(50% - 56px); }
-    .seta-dir { right: calc(50% - 56px); }
-    .palco { height: calc(var(--tam) + 190px); }
+    /* desempenho: menos efeitos pesados que redesenham a cada quadro */
+    .luz { animation: none; filter: blur(70px); opacity: .22; }
+    .selo, .conteudo, .cartao, .seta, .btn-vidro { backdrop-filter: none; }
+    .conteudo, .cartao { background: linear-gradient(180deg, rgba(31, 40, 88, .92), rgba(19, 25, 60, .94)); }
 
-    .quiz-topo { grid-template-columns: auto 1fr auto; }
-    .quiz-personagem { justify-content: center; font-size: 1rem; }
-    .quiz-icone { width: 38px; height: 38px; font-size: 1.15rem; }
-    #quiz-sair { font-size: .9rem; padding: 6px 8px; }
+    /* início */
+    .hero { min-height: 74svh; padding: 56px 20px 70px; }
+    .selo { margin-bottom: 20px; font-size: .68rem; }
+    .conteudo { margin-bottom: 36px; padding: 26px 20px; border-radius: 24px; width: calc(100% - 28px); }
+    .ornamento { margin-bottom: 16px; }
+    .descricao { margin-top: 14px; font-size: .98rem; }
+    .passos { gap: 8px; margin-top: 20px; }
+    .passos li { font-size: .85rem; padding: 7px 14px 7px 7px; }
 
+    /* carrossel: setas e contador ficam embaixo, fora das medalhas */
+    .escolha { padding-bottom: 24px; }
+    .escolha h3 { font-size: 1.35rem; }
+    .dica-arraste { margin-top: 6px; font-size: .85rem; }
+    .carrossel { flex-wrap: wrap; gap: 0 14px; }
+    .palco { flex: 0 0 100%; height: calc(var(--tam) + 120px); perspective: 900px; }
+    .palco::before { bottom: 6px; height: 50px; }
+    .seta { position: static; width: 46px; height: 46px; font-size: 1.6rem; background: rgba(17, 24, 56, .9); }
+    .seta-esq { order: 1; }
+    .carrossel-contador { display: inline-block; order: 2; }
+    .seta-dir { order: 3; }
+    .item.frente .face { transform: scale(1.12); }
+    .item.frente .face:hover { transform: scale(1.12); }
+    .info-personagem { margin-top: 14px; }
+    .info-nome { margin: 2px 0 6px; }
+    .info-desc { min-height: 0; font-size: 1rem; }
+    .info-recorde { margin: 8px 0 16px; font-size: .85rem; }
+    .rodape { padding: 26px 20px 32px; }
+    .versiculo { font-size: 1rem; }
+
+    /* quiz */
+    /* o quiz ocupa a tela toda e os botões ficam sempre no fim da tela */
+    .quiz { padding: 16px 14px 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+    .quiz-topo { grid-template-columns: auto 1fr auto; margin-bottom: 12px; }
+    .quiz-personagem { justify-content: center; font-size: 1rem; gap: 8px; }
+    .quiz-icone { width: 36px; height: 36px; font-size: 1.1rem; }
+    #quiz-sair { font-size: .88rem; padding: 6px 6px; }
+    .quiz-contador { padding: 4px 10px; font-size: .88rem; }
+    .pontos { gap: 7px; margin: 12px 0 14px; }
+    .ponto { width: 8px; height: 8px; }
+    .cartao { padding: 22px 18px; border-radius: 22px; }
+    .pergunta-texto { margin: 8px 0 18px; }
+    .alternativas { grid-template-columns: 1fr; gap: 10px; }
+    .alt { padding: 12px 14px; border-radius: 14px; font-size: .96rem; }
+    .alt-letra { width: 32px; height: 32px; border-radius: 10px; }
+    .referencia { margin-top: 18px; padding: 12px 14px; gap: 12px; }
+    .referencia strong { font-size: 1.05rem; }
+
+    /* botões do quiz sempre visíveis, presos no rodapé da tela */
+    .quiz-acoes {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        margin: auto -14px 0;
+        padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+        background: linear-gradient(180deg, rgba(7, 11, 31, 0), rgba(7, 11, 31, .85) 40%);
+    }
     .quiz-acoes .btn { flex: 1; padding: 14px 16px; }
     .atalhos { display: none; }
 
-    .stats { gap: 8px; }
+    /* resultado */
+    .resultado { padding: 20px 14px 40px; }
+    .placar { width: 170px; height: 170px; margin: 12px auto; }
+    .placar-num strong { font-size: 3.2rem; }
+    .resultado-msg { font-size: 1rem; }
+    .stats { gap: 8px; margin: 20px 0; }
+    .stat { padding: 14px 6px; border-radius: 16px; }
     .stat strong { font-size: 1.6rem; }
+    .resultado-botoes { gap: 10px; }
     .resultado-botoes .btn { width: 100%; }
 
-    .gab-item { padding: 70px 18px 18px; }
-    .gab-selo { top: 18px; left: 18px; }
+    .gabarito { margin-top: 26px; }
+    .gabarito-topo h3 { font-size: 1.4rem; }
+    .filtros { width: 100%; }
+    .filtro { flex: 1; padding: 8px 6px; font-size: .8rem; }
+    .gab-item { padding: 18px 16px 16px 64px; border-radius: 18px; }
+    .gab-selo { top: 16px; left: 14px; width: 34px; height: 34px; }
+    .gab-pergunta { font-size: 1rem; }
     .gab-rotulo { min-width: 0; width: 100%; }
+}
+
+/* Celular pequeno */
+@media (max-width: 380px) {
+    :root { --tam: 94px; }
+    .escolha h3 { font-size: 1.2rem; }
+    .quiz-personagem #quiz-nome { display: none; }
+    .stat span { font-size: .7rem; }
+    .gab-item { padding-left: 16px; padding-top: 60px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

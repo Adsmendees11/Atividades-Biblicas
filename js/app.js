@@ -70,11 +70,14 @@
 
         function redimensionar() {
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const mudouLargura = innerWidth !== w;
             w = innerWidth; h = innerHeight;
             canvas.width = w * dpr; canvas.height = h * dpr;
             canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            const qtd = Math.round((w * h) / 5500);
+            // no celular a barra de endereço muda só a altura: mantém as estrelas no lugar
+            if (!mudouLargura && estrelas.length) { if (reduzMovimento) desenhar(); return; }
+            const qtd = Math.round((w * h) / (w < 720 ? 7000 : 5500));
             estrelas = Array.from({ length: qtd }, () => ({
                 x: Math.random() * w,
                 y: Math.random() * h,
@@ -115,7 +118,7 @@
                     obs.unobserve(ent.target);
                 }
             });
-        }, { threshold: 0.15 });
+        }, { threshold: 0, rootMargin: '0px 0px -40px 0px' });
         $$('.revelar').forEach((el) => obs.observe(el));
     }
 
@@ -126,12 +129,14 @@
         const N = PERSONAGENS.length;
         const PASSO = 360 / N;        // graus entre cada personagem
         const INCLINACAO = -9;        // inclinação do anel (vista de cima)
-        const SENSIBILIDADE = 0.28;   // graus por pixel arrastado
+        let sensibilidade = 0.28;     // graus por pixel arrastado (recalculado conforme a tela)
 
         let rot = 0;         // rotação atual do anel (graus)
         let raio = 300;
         let frente = -1;     // índice do personagem na frente
         let animacao = null;
+        let quadroAgendado = false;
+        const contador = $('#contador');
 
         // Cria as medalhas redondas
         const itens = PERSONAGENS.map((p, i) => {
@@ -153,6 +158,15 @@
         function calcularRaio() {
             const tam = itens[0].offsetWidth || 150;
             raio = Math.round((tam / 2) / Math.tan(Math.PI / N) * 1.5);
+            // arrastar a largura de uma medalha = avançar um personagem (o anel "segue o dedo")
+            sensibilidade = PASSO / (tam * 1.15);
+        }
+
+        // junta vários movimentos do dedo em um único desenho por quadro da tela
+        function agendarRender() {
+            if (quadroAgendado) return;
+            quadroAgendado = true;
+            requestAnimationFrame(() => { quadroAgendado = false; render(); });
         }
 
         function render() {
@@ -162,19 +176,19 @@
                 item.style.transform = `rotateY(${ang}deg) translateZ(${raio}px)`;
                 // ângulo relativo à frente, entre -180 e 180
                 const rel = ((((ang + rot) % 360) + 540) % 360) - 180;
-                const proximidade = 1 - Math.abs(rel) / 180; // 1 = frente, 0 = atrás
                 // a medalha gira ao contrário para sempre "olhar" para a tela
                 item.firstElementChild.style.transform =
                     `rotateY(${-(ang + rot)}deg) rotateX(${-INCLINACAO}deg)`;
                 // a opacidade vai na face (e não no .item) para não "achatar" o efeito 3D
                 item.firstElementChild.firstElementChild.style.opacity =
-                    (0.18 + Math.pow(proximidade, 1.6) * 0.82).toFixed(3);
+                    (0.1 + 0.9 * Math.pow(Math.cos((rel * Math.PI) / 360), 3)).toFixed(3);
             });
 
             const novaFrente = ((Math.round(-rot / PASSO) % N) + N) % N;
             if (novaFrente !== frente) {
                 frente = novaFrente;
                 itens.forEach((it, i) => it.classList.toggle('frente', i === frente));
+                contador.innerHTML = `<strong>${frente + 1}</strong> / ${N}`;
                 atualizarInfo();
             }
         }
@@ -239,12 +253,12 @@
             const dx = e.clientX - inicioX;
             if (!moveu && Math.abs(dx) > 6) { moveu = true; palco.classList.add('arrastando'); }
             if (!moveu) return;
-            rot = inicioRot + dx * SENSIBILIDADE;
+            rot = inicioRot + dx * sensibilidade;
             const agora = performance.now();
             const dt = agora - ultimoT;
             if (dt > 0) velocidade = 0.75 * ((e.clientX - ultimoX) / dt) + 0.25 * velocidade;
             ultimoX = e.clientX; ultimoT = agora;
-            render();
+            agendarRender();
         });
 
         function soltar(e) {
@@ -259,8 +273,16 @@
             }
             // inércia: projeta para onde o giro iria e encaixa no personagem mais próximo
             const parado = performance.now() - ultimoT > 90;
-            const projecao = rot + (parado ? 0 : velocidade * SENSIBILIDADE * 320);
-            girarPara(encaixar(projecao));
+            // impulso limitado a no máximo 3 personagens por "piparote"
+            const impulso = parado ? 0 : velocidade * sensibilidade * 260;
+            const limite = PASSO * 3;
+            const projecao = rot + Math.max(-limite, Math.min(limite, impulso));
+            // um arrasto curto já troca de personagem (não volta para o mesmo)
+            let alvo = encaixar(projecao);
+            if (alvo === encaixar(inicioRot) && Math.abs(rot - inicioRot) > PASSO * 0.25) {
+                alvo += rot > inicioRot ? PASSO : -PASSO;
+            }
+            girarPara(alvo);
         }
         palco.addEventListener('pointerup', soltar);
         palco.addEventListener('pointercancel', () => {
@@ -275,8 +297,8 @@
             if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // deixa a rolagem vertical normal
             e.preventDefault();
             pararAnimacao();
-            rot -= e.deltaX * SENSIBILIDADE * 0.6;
-            render();
+            rot -= e.deltaX * sensibilidade * 0.6;
+            agendarRender();
             clearTimeout(timerRoda);
             timerRoda = setTimeout(() => girarPara(encaixar(rot)), 140);
         }, { passive: false });
